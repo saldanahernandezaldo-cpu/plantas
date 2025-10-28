@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Plantas Medicinales - Base de Datos</title>
+    <style>
+        :root {
+            --primary: #2E7D32;
+            --primary-light: #4CAF50;
+            --primary-dark: #1B5E20;
+            --secondary: #8BC34A;
+            --accent: #FFC107;
+            --light: #F1F8E9;
+            --dark: #1B1B1B;
+            --text: #333333;
+            --danger: #D32F2F;
+            --warning: #FF9800;
+            --info: #2196F3;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--light);
+            color: var(--text);
+            line-height: 1.6;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 2rem 1rem;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+        
+        .tabs {
+            display: flex;
+            background: white;
+            border-radius: 8px 8px 0 0;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .tab {
+            padding: 1rem 1.5rem;
+            background: white;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            color: var(--text);
+        }
+        
+        .tab:hover {
+            background: #f5f5f5;
+        }
+        
+        .tab.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+            background: white;
+            padding: 2rem;
+            border-radius: 0 0 8px 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            margin-bottom: 2rem;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        th, td {
+            padding: 0.75rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        th {
+            background-color: #f5f5f5;
+            font-weight: 600;
+            color: var(--text);
+            position: sticky;
+            top: 0;
+        }
+        
+        tr:hover {
+            background-color: #f9f9f9;
+        }
+        
+        .action-btn {
+            padding: 0.4rem 0.8rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            margin-right: 0.5rem;
+            transition: all 0.3s ease;
+        }
+        
+        .edit-btn {
+            background: var(--info);
+            color: white;
+        }
+        
+        .delete-btn {
+            background: var(--danger);
+            color: white;
+        }
+        
+        .form-container {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            margin-bottom: 2rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+            transition: border 0.3s ease;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(46, 125, 50, 0.2);
+        }
+        
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .form-row .form-group {
+            flex: 1;
+        }
+        
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .alert {
+            padding: 1rem;
+            border-radius: 4px;
+            margin-bottom: 1rem;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .badge-active {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .badge-inactive {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .search-box {
+            margin-bottom: 1rem;
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .search-input {
+            flex: 1;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            margin-top: 1rem;
+            gap: 0.5rem;
+        }
+        
+        .page-btn {
+            padding: 0.5rem 1rem;
+            border: 1px solid #ddd;
+            background: white;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        
+        .page-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        @media (max-width: 768px) {
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+            
+            .tabs {
+                flex-wrap: wrap;
+            }
+            
+            .tab {
+                flex: 1;
+                min-width: 120px;
+                text-align: center;
+            }
+            
+            table {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Sistema de Plantas Medicinales</h1>
+        <p class="subtitle">Base de datos completa con gestión de plantas, categorías y relaciones</p>
+    </header>
+
+    <div class="container">
+        <div class="tabs">
+            <button class="tab active" data-tab="plantas">Plantas</button>
+            <button class="tab" data-tab="categorias">Categorías</button>
+            <button class="tab" data-tab="relaciones">Relaciones</button>
+            <button class="tab" data-tab="agregar">Agregar Planta</button>
+        </div>
+        
+        <!-- Tabla de Plantas -->
+        <div class="tab-content active" id="plantas-tab">
+            <h2>Tabla de Plantas</h2>
+            <div class="search-box">
+                <input type="text" class="search-input" id="searchPlantas" placeholder="Buscar plantas...">
+                <button class="btn btn-secondary" id="resetSearchPlantas">Restablecer</button>
+            </div>
+            <div class="table-container">
+                <table id="tabla-plantas">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre Común</th>
+                            <th>Nombre Científico</th>
+                            <th>Familia</th>
+                            <th>Luz Solar</th>
+                            <th>Riego</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-plantas">
+                        <!-- Los datos se cargarán con JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+            <div class="pagination" id="pagination-plantas">
+                <!-- La paginación se generará con JavaScript -->
+            </div>
+        </div>
+        
+        <!-- Tabla de Categorías -->
+        <div class="tab-content" id="categorias-tab">
+            <h2>Tabla de Categorías</h2>
+            <div class="search-box">
+                <input type="text" class="search-input" id="searchCategorias" placeholder="Buscar categorías...">
+                <button class="btn btn-secondary" id="resetSearchCategorias">Restablecer</button>
+            </div>
+            <div class="table-container">
+                <table id="tabla-categorias">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Categoría</th>
+                            <th>Descripción</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-categorias">
+                        <!-- Los datos se cargarán con JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+            <div class="pagination" id="pagination-categorias">
+                <!-- La paginación se generará con JavaScript -->
+            </div>
+        </div>
+        
+        <!-- Tabla de Relaciones -->
+        <div class="tab-content" id="relaciones-tab">
+            <h2>Tabla de Relaciones Plantas-Categorías</h2>
+            <div class="table-container">
+                <table id="tabla-relaciones">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Planta</th>
+                            <th>Categoría</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-relaciones">
+                        <!-- Los datos se cargarán con JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Formulario para agregar planta -->
+        <div class="tab-content" id="agregar-tab">
+            <h2>Agregar Nueva Planta</h2>
+            <div class="form-container">
+                <form id="form-planta">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="nombre_comun">Nombre Común *</label>
+                            <input type="text" id="nombre_comun" name="nombre_comun" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="nombre_cientifico">Nombre Científico *</label>
+                            <input type="text" id="nombre_cientifico" name="nombre_cientifico" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="familia">Familia</label>
+                            <input type="text" id="familia" name="familia">
+                        </div>
+                        <div class="form-group">
+                            <label for="luz_solar">Luz Solar</label>
+                            <select id="luz_solar" name="luz_solar">
+                                <option value="Pleno sol">Pleno sol</option>
+                                <option value="Sol parcial">Sol parcial</option>
+                                <option value="Sombra parcial">Sombra parcial</option>
+                                <option value="Sombra">Sombra</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="riego">Riego</label>
+                            <select id="riego" name="riego">
+                                <option value="Abundante">Abundante</option>
+                                <option value="Moderado">Moderado</option>
+                                <option value="Escaso">Escaso</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="tipo_suelo">Tipo de Suelo</label>
+                            <input type="text" id="tipo_suelo" name="tipo_suelo">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="temporada">Temporada</label>
+                            <input type="text" id="temporada" name="temporada">
+                        </div>
+                        <div class="form-group">
+                            <label for="estado">Estado</label>
+                            <select id="estado" name="estado">
+                                <option value="Activa">Activa</option>
+                                <option value="Inactiva">Inactiva</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="descripcion">Descripción</label>
+                        <textarea id="descripcion" name="descripcion"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="caracteristicas">Características</label>
+                        <textarea id="caracteristicas" name="caracteristicas"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="beneficios">Beneficios</label>
+                        <textarea id="beneficios" name="beneficios"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="usos_medicinales">Usos Medicinales</label>
+                        <textarea id="usos_medicinales" name="usos_medicinales"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="cuidados">Cuidados</label>
+                        <textarea id="cuidados" name="cuidados"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="contraindicaciones">Contraindicaciones</label>
+                        <textarea id="contraindicaciones" name="contraindicaciones"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Categorías:</label>
+                        <div id="categorias-checkboxes">
+                            <!-- Las categorías se cargarán con JavaScript -->
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary">Guardar Planta</button>
+                        <button type="reset" class="btn btn-secondary">Limpiar Formulario</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Datos iniciales de ejemplo
+        const datosIniciales = {
+            plantas: [
+                {
+                    id: 1,
+                    nombre_comun: "Albahaca",
+                    nombre_cientifico: "Ocimum basilicum",
+                    familia: "Lamiaceae",
+                    descripcion: "Planta aromática anual muy utilizada en la cocina y la medicina tradicional.",
+                    caracteristicas: "Hojas verdes, ovaladas y fragantes. Flores blancas o púrpuras. Altura de 30-60 cm.",
+                    beneficios: "Digestivo, antiinflamatorio, antioxidante, relajante",
+                    usos_medicinales: "Problemas digestivos, flatulencias, estrés, inflamaciones",
+                    cuidados: "Luz solar directa (6-8 horas), riego regular, suelo bien drenado",
+                    luz_solar: "Pleno sol",
+                    riego: "Moderado",
+                    tipo_suelo: "Fértil y bien drenado",
+                    temporada: "Primavera-Verano",
+                    contraindicaciones: "Evitar en embarazo y lactancia",
+                    estado: "Activa"
+                },
+                {
+                    id: 2,
+                    nombre_comun: "Bugambilia",
+                    nombre_cientifico: "Bougainvillea spectabilis",
+                    familia: "Nyctaginaceae",
+                    descripcion: "Arbusto trepador conocido por sus coloridas brácteas.",
+                    caracteristicas: "Brácteas coloridas (rosa, morado, rojo), flores pequeñas, crecimiento rápido",
+                    beneficios: "Expectorante, antipirético, antioxidante",
+                    usos_medicinales: "Problemas respiratorios, fiebre, tos, bronquitis",
+                    cuidados: "Luz solar plena, riego moderado, poda después de floración",
+                    luz_solar: "Pleno sol",
+                    riego: "Moderado",
+                    tipo_suelo: "Bien drenado",
+                    temporada: "Todo el año",
+                    contraindicaciones: "Puede causar irritación en piel sensible",
+                    estado: "Activa"
+                },
+                {
+                    id: 3,
+                    nombre_comun: "Geranio",
+                    nombre_cientifico: "Pelargonium graveolens",
+                    familia: "Geraniaceae",
+                    descripcion: "Planta ornamental con propiedades medicinales y aromáticas.",
+                    caracteristicas: "Hojas aromáticas, flores en umbela, variedades con diferentes aromas",
+                    beneficios: "Astringente, antiséptico, repelente, calmante",
+                    usos_medicinales: "Heridas, quemaduras, eccemas, ansiedad, insomnio",
+                    cuidados: "Luz solar directa o parcial, riego moderado",
+                    luz_solar: "Sol parcial",
+                    riego: "Moderado",
+                    tipo_suelo: "Bien drenado",
+                    temporada: "Primavera-Otoño",
+                    contraindicaciones: "Uso externo preferible",
+                    estado: "Activa"
+                }
+            ],
+            categorias: [
+                { id: 1, categoria: "Digestivas", descripcion: "Plantas que ayudan al sistema digestivo" },
+                { id: 2, categoria: "Respiratorias", descripcion: "Plantas para problemas del sistema respiratorio" },
+                { id: 3, categoria: "Relajantes", descripcion: "Plantas con propiedades calmantes y sedantes" },
+                { id: 4, categoria: "Antiinflamatorias", descripcion: "Plantas que reducen inflamaciones" },
+                { id: 5, categoria: "Cicatrizantes", descripcion: "Plantas que ayudan en la curación de heridas" },
+                { id: 6, categoria: "Fáciles de cuidar", descripcion: "Plantas de bajo mantenimiento" }
+            ],
+            plantas_categorias: [
+                { id: 1, planta_id: 1, categoria_id: 1 },
+                { id: 2, planta_id: 1, categoria_id: 4 },
+                { id: 3, planta_id: 1, categoria_id: 3 },
+                { id: 4, planta_id: 2, categoria_id: 2 },
+                { id: 5, planta_id: 2, categoria_id: 4 },
+                { id: 6, planta_id: 3, categoria_id: 5 },
+                { id: 7, planta_id: 3, categoria_id: 3 }
+            ]
+        };
+
+        // Inicializar datos en localStorage si no existen
+        function inicializarDatos() {
+            if (!localStorage.getItem('plantas_medicinales')) {
+                localStorage.setItem('plantas_medicinales', JSON.stringify(datosIniciales));
+            }
+        }
+
+        // Obtener datos del localStorage
+        function obtenerDatos() {
+            return JSON.parse(localStorage.getItem('plantas_medicinales'));
+        }
+
+        // Guardar datos en localStorage
+        function guardarDatos(datos) {
+            localStorage.setItem('plantas_medicinales', JSON.stringify(datos));
+        }
+
+        // Obtener el próximo ID para una tabla
+        function obtenerProximoId(tabla) {
+            const datos = obtenerDatos();
+            const ids = datos[tabla].map(item => item.id);
+            return ids.length > 0 ? Math.max(...ids) + 1 : 1;
+        }
+
+        // Cargar tabla de plantas
+        function cargarTablaPlantas(filtro = '') {
+            const datos = obtenerDatos();
+            const tbody = document.getElementById('tbody-plantas');
+            tbody.innerHTML = '';
+            
+            const plantasFiltradas = datos.plantas.filter(planta => 
+                planta.nombre_comun.toLowerCase().includes(filtro.toLowerCase()) ||
+                planta.nombre_cientifico.toLowerCase().includes(filtro.toLowerCase()) ||
+                planta.familia.toLowerCase().includes(filtro.toLowerCase())
+            );
+            
+            plantasFiltradas.forEach(planta => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${planta.id}</td>
+                    <td>${planta.nombre_comun}</td>
+                    <td>${planta.nombre_cientifico}</td>
+                    <td>${planta.familia}</td>
+                    <td>${planta.luz_solar}</td>
+                    <td>${planta.riego}</td>
+                    <td><span class="badge ${planta.estado === 'Activa' ? 'badge-active' : 'badge-inactive'}">${planta.estado}</span></td>
+                    <td>
+                        <button class="action-btn edit-btn" data-id="${planta.id}">Editar</button>
+                        <button class="action-btn delete-btn" data-id="${planta.id}">Eliminar</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+            
+            // Configurar eventos para botones de acción
+            document.querySelectorAll('.edit-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = this.getAttribute('data-id');
+                    editarPlanta(id);
+                });
+            });
+            
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = this.getAttribute('data-id');
+                    eliminarPlanta(id);
+                });
+            });
+        }
+
+        // Cargar tabla de categorías
+        function cargarTablaCategorias(filtro = '') {
+            const datos = obtenerDatos();
+            const tbody = document.getElementById('tbody-categorias');
+            tbody.innerHTML = '';
+            
+            const categoriasFiltradas = datos.categorias.filter(categoria => 
+                categoria.categoria.toLowerCase().includes(filtro.toLowerCase()) ||
+                categoria.descripcion.toLowerCase().includes(filtro.toLowerCase())
+            );
+            
+            categoriasFiltradas.forEach(categoria => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${categoria.id}</td>
+                    <td>${categoria.categoria}</td>
+                    <td>${categoria.descripcion}</td>
+                    <td>
+                        <button class="action-btn edit-btn" data-id="${categoria.id}">Editar</button>
+                        <button class="action-btn delete-btn" data-id="${categoria.id}">Eliminar</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Cargar tabla de relaciones
+        function cargarTablaRelaciones() {
+            const datos = obtenerDatos();
+            const tbody = document.getElementById('tbody-relaciones');
+            tbody.innerHTML = '';
+            
+            datos.plantas_categorias.forEach(relacion => {
+                const planta = datos.plantas.find(p => p.id === relacion.planta_id);
+                const categoria = datos.categorias.find(c => c.id === relacion.categoria_id);
+                
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${relacion.id}</td>
+                    <td>${planta ? planta.nombre_comun : 'N/A'}</td>
+                    <td>${categoria ? categoria.categoria : 'N/A'}</td>
+                    <td>
+                        <button class="action-btn delete-btn" data-id="${relacion.id}">Eliminar</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+            
+            // Configurar eventos para botones de eliminar
+            document.querySelectorAll('#tbody-relaciones .delete-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = parseInt(this.getAttribute('data-id'));
+                    eliminarRelacion(id);
+                });
+            });
+        }
+
+        // Cargar checkboxes de categorías en el formulario
+        function cargarCategoriasCheckboxes() {
+            const datos = obtenerDatos();
+            const container = document.getElementById('categorias-checkboxes');
+            container.innerHTML = '';
+            
+            datos.categorias.forEach(categoria => {
+                const div = document.createElement('div');
+                div.innerHTML = `
+                    <input type="checkbox" id="categoria-${categoria.id}" name="categorias" value="${categoria.id}">
+                    <label for="categoria-${categoria.id}">${categoria.categoria}</label>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // Agregar nueva planta
+        function agregarPlanta(event) {
+            event.preventDefault();
+            
+            const form = document.getElementById('form-planta');
+            const formData = new FormData(form);
+            
+            const nuevaPlanta = {
+                id: obtenerProximoId('plantas'),
+                nombre_comun: formData.get('nombre_comun'),
+                nombre_cientifico: formData.get('nombre_cientifico'),
+                familia: formData.get('familia'),
+                descripcion: formData.get('descripcion'),
+                caracteristicas: formData.get('caracteristicas'),
+                beneficios: formData.get('beneficios'),
+                usos_medicinales: formData.get('usos_medicinales'),
+                cuidados: formData.get('cuidados'),
+                luz_solar: formData.get('luz_solar'),
+                riego: formData.get('riego'),
+                tipo_suelo: formData.get('tipo_suelo'),
+                temporada: formData.get('temporada'),
+                contraindicaciones: formData.get('contraindicaciones'),
+                estado: formData.get('estado')
+            };
+            
+            const datos = obtenerDatos();
+            datos.plantas.push(nuevaPlanta);
+            guardarDatos(datos);
+            
+            // Agregar relaciones con categorías seleccionadas
+            const categoriasSeleccionadas = Array.from(formData.getAll('categorias')).map(id => parseInt(id));
+            categoriasSeleccionadas.forEach(categoriaId => {
+                const nuevaRelacion = {
+                    id: obtenerProximoId('plantas_categorias'),
+                    planta_id: nuevaPlanta.id,
+                    categoria_id: categoriaId
+                };
+                datos.plantas_categorias.push(nuevaRelacion);
+            });
+            
+            guardarDatos(datos);
+            
+            // Mostrar mensaje de éxito
+            alert('Planta agregada correctamente');
+            
+            // Recargar tablas
+            cargarTablaPlantas();
+            cargarTablaRelaciones();
+            
+            // Limpiar formulario
+            form.reset();
+        }
+
+        // Editar planta (función básica)
+        function editarPlanta(id) {
+            alert(`Funcionalidad de edición para planta ID: ${id}. En una implementación real, aquí se abriría un formulario de edición.`);
+        }
+
+        // Eliminar planta
+        function eliminarPlanta(id) {
+            if (confirm('¿Está seguro de que desea eliminar esta planta?')) {
+                const datos = obtenerDatos();
+                datos.plantas = datos.plantas.filter(planta => planta.id !== parseInt(id));
+                
+                // También eliminar relaciones asociadas
+                datos.plantas_categorias = datos.plantas_categorias.filter(rel => rel.planta_id !== parseInt(id));
+                
+                guardarDatos(datos);
+                
+                // Recargar tablas
+                cargarTablaPlantas();
+                cargarTablaRelaciones();
+                
+                alert('Planta eliminada correctamente');
+            }
+        }
+
+        // Eliminar relación
+        function eliminarRelacion(id) {
+            if (confirm('¿Está seguro de que desea eliminar esta relación?')) {
+                const datos = obtenerDatos();
+                datos.plantas_categorias = datos.plantas_categorias.filter(rel => rel.id !== parseInt(id));
+                guardarDatos(datos);
+                
+                // Recargar tabla de relaciones
+                cargarTablaRelaciones();
+                
+                alert('Relación eliminada correctamente');
+            }
+        }
+
+        // Inicializar la aplicación
+        function inicializar() {
+            // Cargar datos iniciales
+            inicializarDatos();
+            
+            // Cargar tablas
+            cargarTablaPlantas();
+            cargarTablaCategorias();
+            cargarTablaRelaciones();
+            cargarCategoriasCheckboxes();
+            
+            // Configurar eventos de pestañas
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    // Ocultar todas las pestañas
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    
+                    // Activar la pestaña seleccionada
+                    this.classList.add('active');
+                    const tabId = this.getAttribute('data-tab');
+                    document.getElementById(`${tabId}-tab`).classList.add('active');
+                });
+            });
+            
+            // Configurar búsqueda en plantas
+            document.getElementById('searchPlantas').addEventListener('input', function() {
+                cargarTablaPlantas(this.value);
+            });
+            
+            document.getElementById('resetSearchPlantas').addEventListener('click', function() {
+                document.getElementById('searchPlantas').value = '';
+                cargarTablaPlantas();
+            });
+            
+            // Configurar búsqueda en categorías
+            document.getElementById('searchCategorias').addEventListener('input', function() {
+                cargarTablaCategorias(this.value);
+            });
+            
+            document.getElementById('resetSearchCategorias').addEventListener('click', function() {
+                document.getElementById('searchCategorias').value = '';
+                cargarTablaCategorias();
+            });
+            
+            // Configurar formulario
+            document.getElementById('form-planta').addEventListener('submit', agregarPlanta);
+        }
+
+        // Ejecutar cuando se cargue la página
+        document.addEventListener('DOMContentLoaded', inicializar);
+    </script>
+</body>
+</html>
